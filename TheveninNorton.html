@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Automatizador Thévenin e Norton Dinâmico</title>
+
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: #ffffff;
+            max-width: 800px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 { color: #0056b3; font-size: 24px; margin-bottom: 5px; }
+        .subtitle { color: #666; margin-top: 0; font-size: 14px; }
+        hr { border: 0; height: 1px; background: #ddd; margin: 20px 0; }
+
+        .circuit-inputs h2, .results-container h2 {
+            font-size: 18px; color: #444; margin-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 14px; font-weight: bold; margin-bottom: 5px; color: #555;
+        }
+
+        .input-group input, .input-group select {
+            padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px;
+        }
+
+        /* Estilos da Tabela */
+        .resistor-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        .resistor-table th { text-align: left; font-size: 14px; color: #555; padding-bottom: 8px; }
+        .resistor-table td { padding: 5px 0; }
+        .resistor-table input, .resistor-table select {
+            padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; width: 90%;
+        }
+
+        .btn-adicionar { background-color: #28a745; margin-bottom: 20px; color: white;}
+        .btn-adicionar:hover { background-color: #218838; }
+        .btn-remover { background-color: #dc3545; padding: 8px; font-size: 12px; width: auto; margin-top: 0; color: white;}
+        .btn-remover:hover { background-color: #c82333; }
+
+        button {
+            width: 100%; padding: 12px; background-color: #0056b3; color: white;
+            border: none; border-radius: 6px; font-size: 16px; font-weight: bold;
+            cursor: pointer; transition: background 0.2s; margin-top: 10px;
+        }
+        button:hover { background-color: #004085; }
+
+        /* Cards de Resultado */
+        .cards { display: flex; gap: 15px; }
+        .card { flex: 1; padding: 15px; border-radius: 8px; border-left: 5px solid; }
+        .thevenin { background-color: #e7f3ff; border-left-color: #007bff; }
+        .norton { background-color: #fff3cd; border-left-color: #ffc107; }
+        .potencia { background-color: #e2f0d9; border-left-color: #385723; }
+        .card h3 { margin-top: 0; font-size: 15px; color: #333; }
+        .card p { font-size: 14px; margin: 8px 0 0 0; }
+        .card strong { font-size: 16px; color: #111; }
+
+        #erro-mensagem {
+            color: #dc3545; font-weight: bold; text-align: center; margin-top: 10px; display: none;
+        }
+
+        @media (max-width: 600px) { .cards { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Automatizador de Thévenin e Norton</h1>
+        <p class="subtitle">Ferramenta computacional para auxílio em circuitos de corrente contínua genéricos estruturados.</p>
+        <hr>
+
+        <div class="circuit-inputs">
+            <h2>1. Parâmetros do Circuito</h2>
+
+            <div style="display: flex; gap: 15px;">
+                <div class="input-group" style="flex: 2;">
+                    <label for="v1">Tensão da Fonte V1:</label>
+                    <input type="number" id="v1" value="10" step="0.5" min="0">
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label for="v1-unidade">Unidade:</label>
+                    <select id="v1-unidade">
+                        <option value="1e-3">mV</option>
+                        <option value="1" selected>V</option>
+                        <option value="1e3">kV</option>
+                    </select>
+                </div>
+            </div>
+
+            <h3>Resistores do Circuito</h3>
+            <table class="resistor-table">
+                <thead>
+                    <tr>
+                        <th>Identificador</th>
+                        <th>Valor</th>
+                        <th>Grandeza</th>
+                        <th>Tipo de Conexão</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="resistor-list">
+                    <tr class="resistor-row">
+                        <td><input type="text" class="res-nome" value="R1"></td>
+                        <td><input type="number" class="res-valor" value="1000" min="0"></td>
+                        <td>
+                            <select class="res-unidade">
+                                <option value="1e-9">nΩ</option>
+                                <option value="1e-6">μΩ</option>
+                                <option value="1e-3">mΩ</option>
+                                <option value="1" selected>Ω</option>
+                                <option value="1e3">kΩ</option>
+                                <option value="1e6">MΩ</option>
+                                <option value="1e7">GΩ</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="res-tipo">
+                                <option value="fonte" selected>Série com a Fonte</option>
+                                <option value="paralelo">Em Paralelo</option>
+                                <option value="saida">Série com a Saída</option>
+                            </select>
+                        </td>
+                        <td><button type="button" class="btn-remover" onclick="removerLinha(this)">X</button></td>
+                    </tr>
+                    <tr class="resistor-row">
+                        <td><input type="text" class="res-nome" value="R2"></td>
+                        <td><input type="number" class="res-valor" value="2200" min="0"></td>
+                        <td>
+                            <select class="res-unidade">
+                                <option value="1e-9">nΩ</option>
+                                <option value="1e-6">μΩ</option>
+                                <option value="1e-3">mΩ</option>
+                                <option value="1" selected>Ω</option>
+                                <option value="1e3">kΩ</option>
+                                <option value="1e6">MΩ</option>
+                                <option value="1e7">GΩ</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="res-tipo">
+                                <option value="fonte">Série com a Fonte</option>
+                                <option value="paralelo" selected>Em Paralelo</option>
+                                <option value="saida">Série com a Saída</option>
+                            </select>
+                        </td>
+                        <td><button type="button" class="btn-remover" onclick="removerLinha(this)">X</button></td>
+                    </tr>
+                    <tr class="resistor-row">
+                        <td><input type="text" class="res-nome" value="R3"></td>
+                        <td><input type="number" class="res-valor" value="470" min="0"></td>
+                        <td>
+                            <select class="res-unidade">
+                                <option value="1e-9">nΩ</option>
+                                <option value="1e-6">μΩ</option>
+                                <option value="1e-3">mΩ</option>
+                                <option value="1" selected>Ω</option>
+                                <option value="1e3">kΩ</option>
+                                <option value="1e6">MΩ</option>
+                                <option value="1e7">GΩ</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="res-tipo">
+                                <option value="fonte">Série com a Fonte</option>
+                                <option value="paralelo">Em Paralelo</option>
+                                <option value="saida" selected>Série com a Saída</option>
+                            </select>
+                        </td>
+                        <td><button type="button" class="btn-remover" onclick="removerLinha(this)">X</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <button type="button" class="btn-adicionar" id="btn-add" py-click="adicionar_linha_resistor">
+                + Adicionar Resistor
+            </button>
+
+            <button id="btn-calcular" py-click="calcular_equivalentes">
+                Calcular Equivalentes
+            </button>
+            <div id="erro-mensagem"></div>
+        </div>
+
+        <div class="results-container">
+            <h2>2. Resultados Obtidos</h2>
+            <div class="cards">
+                <div class="card thevenin">
+                    <h3>Equivalente de Thévenin</h3>
+                    <p>V<sub>th</sub>: <strong id="out-vth">-</strong></p>
+                    <p>R<sub>th</sub>: <strong id="out-rth">-</strong></p>
+                </div>
+
+                <div class="card norton">
+                    <h3>Equivalente de Norton</h3>
+                    <p>I<sub>N</sub>: <strong id="out-in">-</strong></p>
+                    <p>R<sub>N</sub>: <strong id="out-rn">-</strong></p>
+                </div>
+
+                <div class="card potencia">
+                    <h3>Máxima Potência</h3>
+                    <p>R<sub>L</sub> Ideal: <strong id="out-rl">-</strong></p>
+                    <p>P<sub>máx</sub>: <strong id="out-pmax">-</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function removerLinha(botao) {
+            botao.closest('tr').remove();
+        }
+    </script>
+
+    <script type="py">
+        from pyscript import document
+
+        def adicionar_linha_resistor(event):
+            lista = document.getElementById("resistor-list")
+            num_atual = len(document.querySelectorAll(".resistor-row")) + 1
+            
+            tr = document.createElement("tr")
+            tr.classList.add("resistor-row")
+            tr.innerHTML = f'''
+                <td><input type="text" class="res-nome" value="R{num_atual}"></td>
+                <td><input type="number" class="res-valor" value="100" min="0"></td>
+                <td>
+                    <select class="res-unidade">
+                        <option value="1e-9">nΩ</option>
+                        <option value="1e-6">μΩ</option>
+                        <option value="1e-3">mΩ</option>
+                        <option value="1" selected>Ω</option>
+                        <option value="1e3">kΩ</option>
+                        <option value="1e6">MΩ</option>
+                        <option value="1e9">GΩ</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="res-tipo">
+                        <option value="fonte">Série com a Fonte</option>
+                        <option value="paralelo" selected>Em Paralelo</option>
+                        <option value="saida">Série com a Saída</option>
+                    </select>
+                </td>
+                <td><button type="button" class="btn-remover" onclick="removerLinha(this)">X</button></td>
+            '''
+            lista.appendChild(tr)
+
+        def formatar_unidade(valor, unidade_sufixo):
+            abs_v = abs(valor)
+            if abs_v == 0:
+                return f"0.00 {unidade_sufixo}"
+            elif abs_v >= 1e9:
+                return f"{(valor / 1e9):.2f} G{unidade_sufixo}"
+            elif abs_v >= 1e6:
+                return f"{(valor / 1e6):.2f} M{unidade_sufixo}"
+            elif abs_v >= 1e3:
+                return f"{(valor / 1e3):.2f} k{unidade_sufixo}"
+            elif abs_v >= 1:
+                return f"{valor:.2f} {unidade_sufixo}"
+            elif abs_v >= 1e-3:
+                return f"{(valor * 1e3):.2f} m{unidade_sufixo}"
+            elif abs_v >= 1e-6:
+                return f"{(valor * 1e6):.2f} μ{unidade_sufixo}"
+            else:
+                return f"{(valor * 1e9):.2f} n{unidade_sufixo}"
+
+        def calcular_equivalentes(event):
+            div_erro = document.getElementById("erro-mensagem")
+            div_erro.style.display = "none"
+            div_erro.innerText = ""
+
+            try:
+                v1_base = float(document.getElementById("v1").value)
+                v1_mult = float(document.getElementById("v1-unidade").value)
+                v1 = v1_base * v1_mult
+
+                linhas_resistores = document.querySelectorAll(".resistor-row")
+                
+                r_fonte_total = 0.0
+                condutancia_paralelo_total = 0.0
+                r_saida_total = 0.0
+                possui_paralelo = False
+
+                for linha in iand(linhas_resistores):
+                    valor_input = linha.querySelector(".res-valor").value
+                    if not valor_input:
+                        continue
+                    
+                    base_val = float(valor_input)
+                    mult = float(linha.querySelector(".res-unidade").value)
+                    val = base_val * mult
+                    
+                    tipo = linha.querySelector(".res-tipo").value
+
+                    if tipo == "fonte":
+                        r_fonte_total += val
+                    elif tipo == "paralelo":
+                        possui_paralelo = True
+                        if val > 0:
+                            condutancia_paralelo_total += (1.0 / val)
+                        else:
+                            condutancia_paralelo_total = float('inf')
+                    elif tipo == "saida":
+                        r_saida_total += val
+
+                if possui_paralelo:
+                    if condutancia_paralelo_total == float('inf') or condutancia_paralelo_total == 0:
+                        r_paralelo_eq = 0.0
+                    else:
+                        r_paralelo_eq = 1.0 / condutancia_paralelo_total
+                else:
+                    r_paralelo_eq = 0.0
+
+                if (r_fonte_total + r_paralelo_eq) == 0:
+                    div_erro.innerText = "Erro: Curto-circuito direto detectado na malha da fonte!"
+                    div_erro.style.display = "block"
+                    return
+
+                if possui_paralelo:
+                    v_th = v1 * (r_paralelo_eq / (r_fonte_total + r_paralelo_eq))
+                    r_paralelo_th = (r_fonte_total * r_paralelo_eq) / (r_fonte_total + r_paralelo_eq)
+                else:
+                    v_th = v1
+                    r_paralelo_th = r_fonte_total
+
+                r_th = r_paralelo_th + r_saida_total
+
+                if r_th > 0:
+                    i_n = v_th / r_th
+                    p_max = (v_th ** 2) / (4 * r_th)
+                else:
+                    i_n = float('inf')
+                    p_max = 0.0
+
+                # Renderização com formatação automática inteligente
+                document.getElementById("out-vth").innerText = formatar_unidade(v_th, "V")
+                document.getElementById("out-rth").innerText = formatar_unidade(r_th, "Ω")
+                document.getElementById("out-rn").innerText = formatar_unidade(r_th, "Ω")
+                document.getElementById("out-rl").innerText = formatar_unidade(r_th, "Ω")
+
+                if i_n == float('inf'):
+                    document.getElementById("out-in").innerText = "Infinito (Curto)"
+                else:
+                    document.getElementById("out-in").innerText = formatar_unidade(i_n, "A")
+                
+                document.getElementById("out-pmax").innerText = formatar_unidade(p_max, "W")
+
+            except Exception as e:
+                div_erro.innerText = "Erro ao processar os valores. Verifique os campos."
+                div_erro.style.display = "block"
+                
+        def iand(js_array):
+            return [js_array.item(i) for i in range(js_array.length)]
+    </script>
+</body>
+</html>
