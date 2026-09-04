@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Aprenda os Teoremas de Thévenin e Norton com explicações didáticas, exemplos resolvidos passo a passo, exercícios e calculadoras interativas."
+    />
+    <title>Thévenin e Norton — Guia Interativo de Circuitos Elétricos</title>
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <script defer src="js/calculations.js"></script>
+    <script defer src="js/examples.js"></script>
+    <script defer src="js/quiz.js"></script>
+    <script defer src="js/calculator.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a href="#top" class="brand">Thévenin<span>&</span>Norton</a>
+
+        <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="site-nav" aria-label="Menu principal">
+          <a href="#inicio">Início</a>
+          <a href="#fundamentos">Fundamentos</a>
+          <a href="#thevenin">Thévenin</a>
+          <a href="#norton">Norton</a>
+          <a href="#exemplos">Exemplos</a>
+          <a href="#conversao">Conversão</a>
+          <a href="#aplicacoes">Aplicações</a>
+          <a href="#calculadora">Calculadora</a>
+          <a href="#pratique">Pratique</a>
+          <a href="#resumo">Resumo</a>
+        </nav>
+
+        <button class="theme-toggle" type="button" aria-label="Alternar tema">
+          <span class="theme-icon">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" id="inicio">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Teoremas de análise de circuitos</p>
+            <h1>Thévenin &amp; Norton</h1>
+            <p class="lead">
+              Aprenda a simplificar circuitos elétricos complexos através de exemplos,
+              explicações passo a passo e exercícios interativos.
+            </p>
+
+            <div class="cta-row">
+              <a class="button primary" href="#fundamentos">Começar a aprender</a>
+              <a class="button secondary" href="#thevenin">Ver exemplos</a>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="Ilustração conceptual de circuitos simplificados">
+            <div class="circuit-panel">
+              <div class="circuit-block complex">
+                <span class="label">Circuito complexo</span>
+                <div class="node node-a">A</div>
+                <div class="node node-b">B</div>
+              </div>
+              <div class="arrow-wrap">
+                <span class="arrow">↓</span>
+              </div>
+              <div class="circuit-block simple">
+                <span class="label">Equivalente simples</span>
+                <div class="equivalent-box">
+                  <span>VTH</span>
+                  <span class="resistor-bar">RTH</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature-strip">
+        <div class="container cards-grid">
+          <article class="info-card thevenin-card">
+            <h3>Thévenin</h3>
+            <p>
+              Transforme uma rede complexa em uma fonte de tensão e uma resistência.
+            </p>
+          </article>
+
+          <article class="info-card norton-card">
+            <h3>Norton</h3>
+            <p>
+              Transforme uma rede complexa em uma fonte de corrente e uma resistência.
+            </p>
+          </article>
+
+          <article class="info-card practice-card">
+            <h3>Pratique</h3>
+            <p>
+              Resolva questões e teste seu conhecimento com desafios progressivos.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="fundamentos">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Fundamentos</p>
+            <h2>Por que usar Thévenin e Norton?</h2>
+          </div>
+
+          <div class="explanation-box">
+            <p>
+              Quando estamos interessados apenas no comportamento de uma determinada carga,
+              analisar todo o circuito repetidamente pode ser trabalhoso. Em vez disso,
+              podemos reduzir a parte fixa da rede a um circuito equivalente mais simples.
+            </p>
+          </div>
+
+          <div class="concept-grid three-col">
+            <div class="concept-card">
+              <h3>Rede elétrica</h3>
+              <p>
+                Uma rede é um conjunto de fontes, resistores e elementos interligados que
+                conecta dois terminais de interesse.
+              </p>
+            </div>
+
+            <div class="concept-card">
+              <h3>Circuitos lineares</h3>
+              <p>
+                Em circuitos lineares, as relações entre tensão e corrente obedecem à
+                superposição e à proporcionalidade.
+              </p>
+            </div>
+
+            <div class="concept-card">
+              <h3>Dois terminais</h3>
+              <p>
+                Quando a carga é conectada em um ponto específico, o restante do circuito pode
+                ser visto apenas por esses terminais.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="thevenin">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow accent-blue">Thévenin</p>
+            <h2>Teorema de Thévenin</h2>
+          </div>
+
+          <div class="content-split">
+            <div>
+              <p>
+                Um circuito linear visto através de dois terminais pode ser representado por
+                uma fonte de tensão equivalente <strong>VTH</strong> em série com uma resistência
+                equivalente <strong>RTH</strong>.
+              </p>
+
+              <div class="formula-box">
+                <strong>VTH = VOC</strong>
+                <span>tensão de circuito aberto</span>
+              </div>
+            </div>
+
+            <div class="mini-diagram">
+              <div class="diagram-label">Circuito original</div>
+              <div class="diagram-arrow">→</div>
+              <div class="diagram-equivalent">
+                <span>VTH</span>
+                <span class="resistor-line">RTH</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-list">
+            <div class="step-item">
+              <span>1</span>
+              <p>Remova a carga conectada aos terminais de interesse.</p>
+            </div>
+            <div class="step-item">
+              <span>2</span>
+              <p>Determine a tensão entre os terminais abertos: isso é VTH.</p>
+            </div>
+            <div class="step-item">
+              <span>3</span>
+              <p>Desative as fontes independentes e calcule a resistência vista pelos terminais: isso é RTH.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="norton">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow accent-orange">Norton</p>
+            <h2>Teorema de Norton</h2>
+          </div>
+
+          <div class="content-split">
+            <div>
+              <p>
+                O Teorema de Norton permite representar uma rede linear de dois terminais por
+                uma fonte de corrente <strong>IN</strong> em paralelo com uma resistência <strong>RN</strong>.
+              </p>
+
+              <div class="formula-box orange">
+                <strong>IN = ISC</strong>
+                <span>corrente de curto-circuito</span>
+              </div>
+            </div>
+
+            <div class="mini-diagram">
+              <div class="diagram-label">Circuito original</div>
+              <div class="diagram-arrow">→</div>
+              <div class="diagram-equivalent parallel">
+                <span>IN</span>
+                <span class="resistor-line">RN</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-list">
+            <div class="step-item">
+              <span>1</span>
+              <p>Remova a carga e curto-circuita os terminais de saída.</p>
+            </div>
+            <div class="step-item">
+              <span>2</span>
+              <p>Calcule a corrente de curto entre os terminais: isso é IN.</p>
+            </div>
+            <div class="step-item">
+              <span>3</span>
+              <p>Determine a resistência equivalente vista pelos terminais: isso é RN.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="exemplos">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow accent-blue">Exemplos</p>
+            <h2>Exemplo resolvido passo a passo</h2>
+          </div>
+
+          <div class="example-stepper">
+            <div class="stepper-header">
+              <span id="example-stage">Etapa 1</span>
+              <strong>Exemplo básico: fonte + resistores</strong>
+            </div>
+
+            <div class="example-step active" data-step="0">
+              <h3>Passo 1 — Identificar os terminais</h3>
+              <p>
+                Considere uma fonte de 12 V conectada a duas resistências em série e uma carga RL conectada
+                aos terminais A e B. O objetivo é encontrar o equivalente visto pela carga sem resolver o circuito
+                completo a cada vez.
+              </p>
+            </div>
+
+            <div class="example-step" data-step="1">
+              <h3>Passo 2 — Calcular VTH</h3>
+              <p>
+                Com a carga removida, a tensão entre A e B é a tensão em circuito aberto. Nesse caso,
+                a tensão entre os terminais é <strong>12 V</strong>, então <strong>VTH = 12 V</strong>.
+              </p>
+            </div>
+
+            <div class="example-step" data-step="2">
+              <h3>Passo 3 — Calcular RTH</h3>
+              <p>
+                Desativamos a fonte ideal de tensão, substituindo-a por um curto-circuito. Se a rede restante for
+                formada por duas resistências em paralelo ou em série, calculamos a resistência equivalente vista nos
+                terminais. A resistência equivalente é <strong>RTH = 2 kΩ</strong>.
+              </p>
+            </div>
+
+            <div class="example-step" data-step="3">
+              <h3>Resultado final</h3>
+              <p>
+                O equivalente de Thévenin é <strong>12 V em série com 2 kΩ</strong>. A partir dessa representação,
+                a corrente de Norton é <strong>IN = VTH / RTH = 6 mA</strong>, e a conversão está correta.
+              </p>
+            </div>
+
+            <div class="stepper-controls">
+              <button class="button secondary small" type="button" id="prev-step">Voltar</button>
+              <button class="button primary small" type="button" id="next-step">Próximo passo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="conversao">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow accent-orange">Conversão</p>
+            <h2>Thévenin ↔ Norton</h2>
+          </div>
+
+          <div class="converter-layout">
+            <div class="converter-panel">
+              <label for="converter-mode">Tipo de conversão</label>
+              <select id="converter-mode">
+                <option value="thevenin-to-norton">Thévenin → Norton</option>
+                <option value="norton-to-thevenin">Norton → Thévenin</option>
+              </select>
+
+              <div class="field-grid two-col">
+                <div>
+                  <label for="converter-a">Valor 1</label>
+                  <input id="converter-a" type="number" value="12" step="0.01" />
+                </div>
+                <div>
+                  <label for="converter-b">Valor 2</label>
+                  <input id="converter-b" type="number" value="2000" step="0.01" />
+                </div>
+              </div>
+
+              <button class="button primary" type="button" id="convert-btn" data-progress="8">Calcular</button>
+            </div>
+
+            <div class="converter-result">
+              <h3>Resultado</h3>
+              <p id="converter-output">IN = 6 mA e RN = 2 kΩ</p>
+              <div class="formula-box compact">
+                <strong>IN = VTH / RTH</strong>
+                <span>e</span>
+                <strong>VTH = IN × RN</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="aplicacoes">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Aplicações</p>
+            <h2>Análise de uma carga</h2>
+          </div>
+
+          <div class="formula-grid">
+            <div class="formula-box compact">
+              <strong>IL = VTH / (RTH + RL)</strong>
+              <span>corrente na carga</span>
+            </div>
+            <div class="formula-box compact">
+              <strong>VL = IL × RL</strong>
+              <span>tensão na carga</span>
+            </div>
+            <div class="formula-box compact">
+              <strong>PL = IL² × RL</strong>
+              <span>potência na carga</span>
+            </div>
+          </div>
+
+          <div class="explanation-box">
+            <p>
+              A condição de máxima transferência de potência ocorre quando a resistência da carga
+              se iguala à resistência equivalente vista pela fonte: <strong>RL = RTH</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="potencia">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow accent-orange">Máxima potência</p>
+            <h2>Transferência de potência</h2>
+          </div>
+
+          <div class="power-layout">
+            <div class="power-panel">
+              <label for="rl-slider">Resistência da carga RL</label>
+              <input id="rl-slider" type="range" min="50" max="5000" step="10" value="1000" />
+              <div class="power-values">
+                <span>RL = <strong id="rl-value">1000 Ω</strong></span>
+                <span>Pmax = <strong id="pmax-inline">9 W</strong></span>
+              </div>
+            </div>
+
+            <div class="power-panel result-panel">
+              <h3>Resultado da carga</h3>
+              <p id="power-output">IL = 4 mA, VL = 4 V, PL = 16 mW</p>
+              <div class="formula-box compact">
+                <strong>Pmax = VTH² / (4 × RTH)</strong>
+                <span>quando RL = RTH</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="calculadora">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Ferramenta</p>
+            <h2>Calculadoras complementares</h2>
+          </div>
+
+          <div class="calculator-grid">
+            <div class="converter-panel calculator-box">
+              <h3>Calculadora de Thévenin</h3>
+              <div class="field-grid two-col">
+                <div>
+                  <label for="calc-vth">VTH (V)</label>
+                  <input id="calc-vth" type="number" value="12" step="0.01" />
+                </div>
+                <div>
+                  <label for="calc-rth">RTH (Ω)</label>
+                  <input id="calc-rth" type="number" value="2000" step="0.01" />
+                </div>
+                <div>
+                  <label for="calc-rl">RL (Ω)</label>
+                  <input id="calc-rl" type="number" value="1000" step="0.01" />
+                </div>
+                <div>
+                  <label for="calc-pmax">Pmax (W)</label>
+                  <input id="calc-pmax" type="number" value="0" step="0.01" readonly />
+                </div>
+              </div>
+              <button class="button primary" type="button" id="calc-thevenin-btn" data-progress="10">Calcular</button>
+              <p id="calc-thevenin-output" class="calc-output">IL = 4 mA, VL = 4 V, PL = 16 mW</p>
+            </div>
+
+            <div class="converter-panel calculator-box">
+              <h3>Calculadora de Norton</h3>
+              <div class="field-grid two-col">
+                <div>
+                  <label for="calc-in">IN (A)</label>
+                  <input id="calc-in" type="number" value="0.006" step="0.0001" />
+                </div>
+                <div>
+                  <label for="calc-rn">RN (Ω)</label>
+                  <input id="calc-rn" type="number" value="2000" step="0.01" />
+                </div>
+                <div>
+                  <label for="calc-rl-n">RL (Ω)</label>
+                  <input id="calc-rl-n" type="number" value="1000" step="0.01" />
+                </div>
+                <div>
+                  <label for="calc-pmax-n">Pmax (W)</label>
+                  <input id="calc-pmax-n" type="number" value="0" step="0.01" readonly />
+                </div>
+              </div>
+              <button class="button primary" type="button" id="calc-norton-btn" data-progress="10">Calcular</button>
+              <p id="calc-norton-output" class="calc-output">IL = 4 mA, VL = 4 V, PL = 16 mW</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="pratique">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Pratique</p>
+            <h2>Quiz e exercícios</h2>
+          </div>
+
+          <div class="quiz-preview">
+            <div class="preview-card">
+              <h3>Questão conceitual</h3>
+              <p>Qual é a principal finalidade do Teorema de Thévenin?</p>
+              <ul>
+                <li>Reduzir uma rede complexa a um equivalente simples.</li>
+                <li>Simular uma fonte ideal.</li>
+                <li>Alterar a tensão da fonte.</li>
+              </ul>
+            </div>
+
+            <div class="preview-card">
+              <h3>Questão matemática</h3>
+              <p>Dado VTH = 12 V e RTH = 2 kΩ, qual é a corrente equivalente de Norton?</p>
+              <p class="answer-tag">IN = VTH / RTH = 6 mA</p>
+            </div>
+          </div>
+
+          <div class="practice-card interactive" id="solve-card">
+            <h3>Modo “Resolva comigo”</h3>
+            <p id="quiz-question">Qual deve ser o primeiro passo para encontrar VTH?</p>
+            <div class="answer-options" id="answer-options"></div>
+            <p id="quiz-feedback" class="feedback" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="resumo">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Resumo</p>
+            <h2>Comparação rápida</h2>
+          </div>
+
+          <div class="progress-panel">
+            <div class="progress-header">
+              <h3>Seu progresso</h3>
+              <span id="progress-value">48%</span>
+            </div>
+            <div class="progress-bar"><span id="progress-fill"></span></div>
+            <div class="progress-legend">
+              <span>Fundamentos ✓</span>
+              <span>Thévenin 70%</span>
+              <span>Norton 50%</span>
+            </div>
+          </div>
+
+          <div class="comparison-table" aria-label="Tabela comparativa entre Thévenin e Norton">
+            <div class="table-row header-row">
+              <span>Aspecto</span>
+              <span>Thévenin</span>
+              <span>Norton</span>
+            </div>
+            <div class="table-row">
+              <span>Equivalente</span>
+              <span>Fonte de tensão + R em série</span>
+              <span>Fonte de corrente + R em paralelo</span>
+            </div>
+            <div class="table-row">
+              <span>Parâmetro chave</span>
+              <span>VTH</span>
+              <span>IN</span>
+            </div>
+            <div class="table-row">
+              <span>Relação</span>
+              <span>VTH = IN × RN</span>
+              <span>IN = VTH / RTH</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-wrap">
+        <p>Thévenin &amp; Norton — guia interativo de circuitos elétricos.</p>
+        <p>© 2026 João Tombi.</p>
+      </div>
+    </footer>
+  </body>
+</html>
