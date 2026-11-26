@@ -1,16 +1,24 @@
 # Thévenin e Norton — Guia Interativo
 
-Projeto educativo em HTML, CSS e JavaScript para ensinar os teoremas de Thévenin e Norton de forma prática e visual.
+Projeto de faculdade desenvolvido com HTML, CSS e JavaScript para explicar e calcular circuitos equivalentes de Thévenin e Norton.
 
-## Objetivo
+## Visão geral
+
+O projeto apresenta conceitos de circuitos elétricos em uma interface didática, com explicações, exemplos, conversão entre equivalentes e exercícios interativos. Foi desenvolvido como um projeto acadêmico da faculdade.
+
+## Problema
+
+O estudo de circuitos pode exigir muitas simplificações repetidas. A aplicação organiza esses conceitos em uma interface visual que permite comparar os teoremas e aplicar fórmulas.
+
+## Objetivos
 
 O site foi desenvolvido para ajudar estudantes a entender:
 
-- o conceito de equivalência de circuitos;
-- como reduzir redes complexas em circuitos equivalentes;
-- a relação entre Thévenin e Norton;
-- a aplicação de fórmulas de tensão, corrente e potência;
-- a condição de máxima transferência de potência.
+- Explicar o conceito de equivalência de circuitos;
+- Demonstrar a redução de redes complexas;
+- Relacionar os circuitos equivalentes de Thévenin e Norton;
+- Calcular tensão, corrente e potência em cargas;
+- Reforçar o aprendizado por meio de quiz e exemplos.
 
 ## Funcionalidades
 
@@ -29,7 +37,6 @@ O site foi desenvolvido para ajudar estudantes a entender:
 ```text
 Thevenin-Norton/
 ├── index.html
-├── TheveninNorton.html
 ├── css/
 │   ├── main.css
 │   ├── components.css
